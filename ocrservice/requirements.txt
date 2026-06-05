@@ -1,0 +1,8 @@
+faststream[rabbit,cli]
+minio
+pytesseract
+pydantic
+motor==3.3.2
+pymongo==4.5.0
+pydantic-settings
+Pillow

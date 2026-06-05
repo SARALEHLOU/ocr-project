@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DocScan Manager — SEBN Salé Bouknadel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --surface2: #1a1f2e;
+      --border: #252a3a;
+      --accent: #4f8ef7;
+      --accent2: #7c5bf7;
+      --success: #3ecf8e;
+      --warning: #f7a34f;
+      --danger: #f75f5f;
+      --text: #e8eaf0;
+      --text-muted: #6b7394;
+      --text-dim: #3d4460;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      padding: 0 0 24px 0;
+    }
+
+    .logo {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(79,142,247,0.3);
+    }
+
+    .logo-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 300;
+    }
+
+    .nav {
+      padding: 20px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      padding: 8px 12px 4px;
+      font-weight: 500;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 400;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: rgba(79,142,247,0.12);
+      color: var(--accent);
+      border-color: rgba(79,142,247,0.2);
+      font-weight: 500;
+    }
+
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 24px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .version-badge {
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: 240px;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13,15,20,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* PAGES */
+    .page { display: none; padding: 32px; }
+    .page.active { display: block; }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .stat-card:hover { border-color: var(--accent); }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--success), #2eb88a); }
+    .stat-card:nth-child(3)::before { background: linear-gradient(90deg, var(--warning), #f7855f); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* SECTION TITLE */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 48px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(79,142,247,0.05);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .upload-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .upload-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .upload-formats {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .format-tag {
+      padding: 4px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* FORM */
+    .upload-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-top: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"], textarea, select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select option { background: var(--surface2); }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 4px 16px rgba(79,142,247,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(79,142,247,0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+
+    .btn-danger {
+      background: rgba(247,95,95,0.15);
+      color: var(--danger);
+      border: 1px solid rgba(247,95,95,0.2);
+    }
+
+    /* PROGRESS */
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .progress-bar.show { display: block; }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    /* SEARCH BAR */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding-left: 40px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* DOCUMENTS TABLE */
+    .doc-table {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .doc-table-header {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr 1fr 120px;
+      padding: 12px 20px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .doc-row {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr 1fr 120px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .doc-row:last-child { border-bottom: none; }
+    .doc-row:hover { background: var(--surface2); }
+
+    .doc-title-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .doc-icon.pdf { background: rgba(247,95,95,0.15); }
+    .doc-icon.img { background: rgba(79,142,247,0.15); }
+
+    .doc-name {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .doc-cell { font-size: 13px; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-success { background: rgba(62,207,142,0.15); color: var(--success); }
+    .badge-warning { background: rgba(247,163,79,0.15); color: var(--warning); }
+    .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+
+    .doc-actions { display: flex; gap: 6px; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 700px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .modal-body { padding: 24px 28px; }
+
+    .modal-footer {
+      padding: 16px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .ocr-result {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+      min-height: 120px;
+      font-family: 'DM Sans', sans-serif;
+      white-space: pre-wrap;
+    }
+
+    /* VERSION HISTORY */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: border-color 0.2s;
+    }
+
+    .history-item:hover { border-color: var(--accent); }
+
+    .history-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .history-content { flex: 1; }
+
+    .history-action {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .history-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .history-preview {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 3px solid var(--border);
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.3s ease;
+      box-shadow: var(--shadow);
+      max-width: 320px;
+    }
+
+    .toast-success { background: var(--success); color: #0d1a13; }
+    .toast-error { background: var(--danger); color: white; }
+    .toast-info { background: var(--accent); color: white; }
+
+    @keyframes toastIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+    .empty-title { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--text); margin-bottom: 8px; }
+    .empty-sub { font-size: 14px; }
+
+    /* LOADING */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .selected-file {
+      background: rgba(79,142,247,0.1);
+      border: 1px solid rgba(79,142,247,0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .selected-file-name { font-size: 13px; font-weight: 500; }
+    .selected-file-size { font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">📄</div>
+    <div class="logo-title">DocScan Manager</div>
+    <div class="logo-sub">SEBN Salé Bouknadel</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">Navigation</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="icon">🏠</span> Tableau de bord
+    </div>
+    <div class="nav-item" onclick="showPage('upload')">
+      <span class="icon">📤</span> Importer un document
+    </div>
+    <div class="nav-item" onclick="showPage('documents')">
+      <span class="icon">📋</span> Mes documents
+    </div>
+    <div class="nav-item" onclick="showPage('history')">
+      <span class="icon">🕓</span> Historique
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="version-badge">
+      <div class="status-dot"></div>
+      API connectée · v0.1.15
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Tableau de bord</div>
+    <div class="topbar-actions">
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('fra')">🇫🇷 FR</button>
+        <button class="lang-btn" onclick="setLang('eng')">🇬🇧 EN</button>
+        <button class="lang-btn" onclick="setLang('eng+fra')">FR+EN</button>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('upload')">
+        + Nouveau document
+      </button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Documents</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-sub">documents numérisés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Traités avec OCR</div>
+        <div class="stat-value" style="color: var(--success)" id="statOcr">—</div>
+        <div class="stat-sub">textes extraits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Langue sélectionnée</div>
+        <div class="stat-value" style="color: var(--warning); font-size:24px" id="statLang">🇫🇷 FR</div>
+        <div class="stat-sub">langue OCR active</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Documents récents</div>
+      <button class="btn btn-ghost" onclick="showPage('documents')">Voir tout →</button>
+    </div>
+
+    <div class="doc-table" id="recentDocs">
+      <div class="empty-state">
+        <span class="spinner"></span>
+        <div style="margin-top:12px; font-size:13px">Chargement...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD PAGE -->
+  <div class="page" id="page-upload">
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.tiff" multiple onchange="onFileSelect(event)"/>
+      <span class="upload-icon">📁</span>
+      <div class="upload-title">Glissez votre document ici</div>
+      <div class="upload-sub">ou cliquez pour sélectionner un fichier</div>
+      <div class="upload-formats">
+        <span class="format-tag">PDF</span>
+        <span class="format-tag">JPG</span>
+        <span class="format-tag">PNG</span>
+        <span class="format-tag">TIFF</span>
+      </div>
+    </div>
+
+    <div id="selectedFileInfo" style="display:none">
+      <div class="selected-file">
+        <span style="font-size:24px">📄</span>
+        <div>
+          <div class="selected-file-name" id="selectedFileName"></div>
+          <div class="selected-file-size" id="selectedFileSize"></div>
+        </div>
+        <button class="btn btn-ghost" style="margin-left:auto" onclick="clearFile()">✕</button>
+      </div>
+    </div>
+
+    <div class="upload-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Titre du document *</label>
+          <input type="text" id="docTitle" placeholder="Ex: Contrat de stage 2025"/>
+        </div>
+        <div class="form-group">
+          <label>Propriétaire</label>
+          <input type="text" id="docOwner" placeholder="Ex: Mohammed Alami"/>
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="docDesc" placeholder="Décrivez le contenu de ce document..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Langue OCR</label>
+          <select id="ocrLang">
+            <option value="fra">🇫🇷 Français</option>
+            <option value="eng">🇬🇧 Anglais</option>
+            <option value="eng+fra">🇫🇷🇬🇧 Français + Anglais</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:8px">
+        <button class="btn btn-primary" id="uploadBtn" onclick="uploadDocument()">
+          📤 Lancer l'extraction OCR
+        </button>
+        <button class="btn btn-ghost" onclick="clearForm()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENTS PAGE -->
+  <div class="page" id="page-documents">
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Rechercher par titre, propriétaire..." oninput="filterDocs()"/>
+      </div>
+      <button class="btn btn-ghost" onclick="loadDocuments()">↻ Actualiser</button>
+    </div>
+
+    <div class="doc-table" id="docsTable">
+      <div class="empty-state">
+        <span class="spinner"></span>
+        <div style="margin-top:12px; font-size:13px">Chargement...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY PAGE -->
+  <div class="page" id="page-history">
+    <div class="section-header">
+      <div class="section-title">Historique des actions</div>
+      <button class="btn btn-ghost" onclick="clearHistory()">🗑 Effacer l'historique</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</main>
+
+<!-- MODAL: Document Detail -->
+<div class="modal-overlay" id="docModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Détail du document</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Propriétaire</div>
+          <div id="modalOwner" style="font-size:14px">—</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Fichier</div>
+          <div id="modalLocation" style="font-size:14px;word-break:break-all">—</div>
+        </div>
+        <div style="grid-column:1/-1">
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Description</div>
+          <div id="modalDesc" style="font-size:14px">—</div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">
+        Texte extrait par OCR
+      </div>
+      <div class="ocr-result" id="modalOcrText" contenteditable="true">
+        En attente du traitement OCR...
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px">
+        💡 Vous pouvez modifier le texte extrait directement ci-dessus
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Fermer</button>
+      <button class="btn btn-primary" onclick="saveOcrEdit()">💾 Sauvegarder les modifications</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let allDocs = [];
+  let selectedLang = 'fra';
+  let currentDocId = null;
+  let history_log = JSON.parse(localStorage.getItem('docHistory') || '[]');
+
+  // PAGE NAVIGATION
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+
+    const titles = {
+      dashboard: 'Tableau de bord',
+      upload: 'Importer un document',
+      documents: 'Mes documents',
+      history: 'Historique des actions'
+    };
+    document.getElementById('pageTitle').textContent = titles[name];
+
+    const navItems = document.querySelectorAll('.nav-item');
+    const idx = ['dashboard','upload','documents','history'].indexOf(name);
+    if (idx >= 0) navItems[idx].classList.add('active');
+
+    if (name === 'dashboard') loadDashboard();
+    if (name === 'documents') loadDocuments();
+    if (name === 'history') renderHistory();
+  }
+
+  // LANGUAGE
+  function setLang(lang) {
+    selectedLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('ocrLang').value = lang;
+    const labels = { fra: '🇫🇷 FR', eng: '🇬🇧 EN', 'eng+fra': '🇫🇷🇬🇧 FR+EN' };
+    document.getElementById('statLang').textContent = labels[lang];
+    showToast('Langue OCR changée : ' + labels[lang], 'info');
+  }
+
+  // LOAD DASHBOARD
+  async function loadDashboard() {
+    try {
+      const res = await fetch(`${API}/documents/`);
+      const docs = await res.json();
+      allDocs = docs;
+      document.getElementById('statTotal').textContent = docs.length;
+      document.getElementById('statOcr').textContent = docs.length;
+      renderRecentDocs(docs.slice(0, 5));
+    } catch(e) {
+      document.getElementById('recentDocs').innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">⚠️</span>
+          <div class="empty-title">API non accessible</div>
+          <div class="empty-sub">Vérifiez que Docker est bien lancé sur localhost:8000</div>
+        </div>`;
+    }
+  }
+
+  function renderRecentDocs(docs) {
+    if (!docs.length) {
+      document.getElementById('recentDocs').innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">📭</span>
+          <div class="empty-title">Aucun document</div>
+          <div class="empty-sub">Importez votre premier document pour commencer</div>
+        </div>`;
+      return;
+    }
+    document.getElementById('recentDocs').innerHTML = renderTable(docs);
+  }
+
+  function renderTable(docs) {
+    return `
+      <div class="doc-table-header">
+        <div>Document</div>
+        <div>Propriétaire</div>
+        <div>Statut</div>
+        <div>ID</div>
+        <div>Actions</div>
+      </div>
+      ${docs.map(doc => `
+        <div class="doc-row" onclick="openDoc(${JSON.stringify(doc).replace(/"/g,'&quot;')})">
+          <div class="doc-title-cell">
+            <div class="doc-icon ${doc.location && doc.location.endsWith('.pdf') ? 'pdf' : 'img'}">
+              ${doc.location && doc.location.endsWith('.pdf') ? '📕' : '🖼️'}
+            </div>
+            <div>
+              <div class="doc-name">${doc.title || 'Sans titre'}</div>
+              <div class="doc-meta">${doc.description ? doc.description.substring(0,40)+'...' : 'Aucune description'}</div>
+            </div>
+          </div>
+          <div class="doc-cell">${doc.owner || '—'}</div>
+          <div><span class="badge badge-success">✓ Traité</span></div>
+          <div class="doc-cell">#${doc.id || '—'}</div>
+          <div class="doc-actions" onclick="event.stopPropagation()">
+<button class="btn btn-ghost" style="padding:6px 10px; font-size:12px" onclick="openDoc(${JSON.stringify(doc).replace(/"/g,'&quot;')})">👁 Voir</button>
+<button class="btn btn-danger" style="padding:6px 10px; font-size:12px" onclick="deleteDoc(${doc.id}, event)">supprimer</button>          </div>
+        </div>
+      `).join('')}`;
+  }
+
+  // LOAD ALL DOCUMENTS
+  async function loadDocuments() {
+    document.getElementById('docsTable').innerHTML = `
+      <div class="empty-state"><span class="spinner"></span>
+      <div style="margin-top:12px;font-size:13px">Chargement...</div></div>`;
+    try {
+      const res = await fetch(`${API}/documents/`);
+      allDocs = await res.json();
+      renderDocsTable(allDocs);
+    } catch(e) {
+      document.getElementById('docsTable').innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">⚠️</span>
+          <div class="empty-title">Impossible de charger les documents</div>
+          <div class="empty-sub">Vérifiez que l'API est accessible</div>
+        </div>`;
+    }
+  }
+
+  function renderDocsTable(docs) {
+    if (!docs.length) {
+      document.getElementById('docsTable').innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">📭</span>
+          <div class="empty-title">Aucun document trouvé</div>
+          <div class="empty-sub">Importez votre premier document</div>
+        </div>`;
+      return;
+    }
+    document.getElementById('docsTable').innerHTML = renderTable(docs);
+  }
+
+  function filterDocs() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allDocs.filter(d =>
+      (d.title || '').toLowerCase().includes(q) ||
+      (d.owner || '').toLowerCase().includes(q) ||
+      (d.description || '').toLowerCase().includes(q)
+    );
+    renderDocsTable(filtered);
+  }
+
+  // FILE SELECTION
+  function onFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById('selectedFileInfo').style.display = 'block';
+    document.getElementById('selectedFileName').textContent = file.name;
+    document.getElementById('selectedFileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+  }
+
+  function clearFile() {
+    document.getElementById('fileInput').value = '';
+    document.getElementById('selectedFileInfo').style.display = 'none';
+  }
+
+  function clearForm() {
+    clearFile();
+    document.getElementById('docTitle').value = '';
+    document.getElementById('docOwner').value = '';
+    document.getElementById('docDesc').value = '';
+    showPage('documents');
+  }
+
+  // UPLOAD
+  async function uploadDocument() {
+    const files = document.getElementById('fileInput').files;
+    const title = document.getElementById('docTitle').value.trim();
+    const owner = document.getElementById('docOwner').value.trim();
+    const desc = document.getElementById('docDesc').value.trim();
+    const lang = document.getElementById('ocrLang').value;
+
+    if (!files.length) { showToast('Veuillez sélectionner un fichier', 'error'); return; }
+    if (!title) { showToast('Le titre est obligatoire', 'error'); return; }
+
+    const btn = document.getElementById('uploadBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Traitement en cours...';
+
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    progressBar.classList.add('show');
+
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress = Math.min(progress + Math.random() * 15, 90);
+      progressFill.style.width = progress + '%';
+    }, 300);
+
+    const formData = new FormData();
+    for (const file of files) formData.append('input_images', file);
+    formData.append('title', title);
+    formData.append('owner', owner || 'Anonyme');
+    formData.append('description', desc);
+    formData.append('lang', lang);
+
+    try {
+      const res = await fetch(`${API}/documents/?title=${encodeURIComponent(title)}&description=${encodeURIComponent(desc)}&owner=${encodeURIComponent(owner || 'Anonyme')}`, {
+        method: 'POST',
+        body: formData
+      });
+
+      clearInterval(interval);
+      progressFill.style.width = '100%';
+
+      if (res.ok) {
+        addHistory('upload', `Document "${title}" importé et traitement OCR lancé`, title);
+        showToast('✅ Document importé avec succès!', 'success');
+        setTimeout(() => {
+          clearForm();
+          showPage('documents');
+        }, 1000);
+      } else {
+        const err = await res.json();
+        showToast('Erreur: ' + (err.detail || 'Échec de l\'upload'), 'error');
+      }
+    } catch(e) {
+      clearInterval(interval);
+      showToast('Erreur de connexion à l\'API', 'error');
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '📤 Lancer l\'extraction OCR';
+    setTimeout(() => { progressBar.classList.remove('show'); progressFill.style.width = '0'; }, 1500);
+  }
+
+  // DRAG AND DROP
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length) {
+      document.getElementById('fileInput').files = files;
+      onFileSelect({ target: { files } });
+    }
+  });
+
+  // MODAL
+  async function openDoc(doc) {
+    currentDocId = doc.id;
+    document.getElementById('modalTitle').textContent = doc.title || 'Sans titre';
+    document.getElementById('modalOwner').textContent = doc.owner || '—';
+    document.getElementById('modalLocation').textContent = doc.location || '—';
+    document.getElementById('modalDesc').textContent = doc.description || '—';
+    document.getElementById('modalOcrText').textContent = '⏳ Chargement du texte OCR...';
+    document.getElementById('docModal').classList.add('show');
+
+    try {
+        const res = await fetch(`${API}/documents/${doc.id}/ocr`);
+        const data = await res.json();
+        if (data.text && data.text.trim()) {
+            document.getElementById('modalOcrText').textContent = data.text;
+        } else {
+            document.getElementById('modalOcrText').textContent = 
+                '⏳ OCR en cours de traitement...\nVeuillez patienter quelques secondes et réouvrir le document.';
+        }
+    } catch(e) {
+        document.getElementById('modalOcrText').textContent = 'Erreur lors de la récupération du texte OCR.';
+    }
+
+    addHistory('view', `Document "${doc.title}" consulté`, doc.title);
+}
+  function closeModal() {
+    document.getElementById('docModal').classList.remove('show');
+    currentDocId = null;
+  }
+
+  function saveOcrEdit() {
+    const text = document.getElementById('modalOcrText').textContent;
+    const title = document.getElementById('modalTitle').textContent;
+    addHistory('edit', `Texte OCR modifié pour "${title}"`, title, text.substring(0, 60) + '...');
+    showToast('💾 Modifications sauvegardées', 'success');
+    closeModal();
+  }
+
+  // HISTORY
+  function addHistory(type, action, docName, preview = null) {
+    const colors = { upload: '#4f8ef7', view: '#3ecf8e', edit: '#f7a34f' };
+    history_log.unshift({
+      type, action, docName, preview,
+      time: new Date().toLocaleString('fr-FR'),
+      color: colors[type]
+    });
+    if (history_log.length > 50) history_log.pop();
+    localStorage.setItem('docHistory', JSON.stringify(history_log));
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!history_log.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">🕓</span>
+          <div class="empty-title">Aucune action enregistrée</div>
+          <div class="empty-sub">Les imports, consultations et modifications apparaîtront ici</div>
+        </div>`;
+      return;
+    }
+    list.innerHTML = history_log.map(h => `
+      <div class="history-item">
+        <div class="history-dot" style="background:${h.color}; box-shadow: 0 0 6px ${h.color}"></div>
+        <div class="history-content">
+          <div class="history-action">${h.action}</div>
+          <div class="history-time">🕐 ${h.time}</div>
+          ${h.preview ? `<div class="history-preview">${h.preview}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function clearHistory() {
+    history_log = [];
+    localStorage.removeItem('docHistory');
+    renderHistory();
+    showToast('Historique effacé', 'info');
+  }
+
+  // TOAST
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+  }
+
+  // INIT
+  loadDashboard();
+
+
+  async function deleteDoc(id, event) {
+  event.stopPropagation();
+  if (!confirm('Supprimer ce document ?')) return;
+  try {
+    const res = await fetch(`${API}/documents/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      showToast('🗑 Document supprimé', 'success');
+      loadDocuments();
+      loadDashboard();
+      addHistory('delete', `Document #${id} supprimé`, `Document #${id}`);
+    } else {
+      showToast('Erreur lors de la suppression', 'error');
+    }
+  } catch(e) {
+    showToast('Erreur de connexion', 'error');
+  }
+}
+</script>
+</body>
+</html>
